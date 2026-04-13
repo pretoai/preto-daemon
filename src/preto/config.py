@@ -68,7 +68,7 @@ class Config:
 
     @property
     def api_url(self) -> str:
-        return self._data.get("api_url", _DEFAULTS["api_url"])
+        return os.environ.get("PRETO_API_URL") or self._data.get("api_url", _DEFAULTS["api_url"])
 
     @property
     def workspace_id(self) -> str:

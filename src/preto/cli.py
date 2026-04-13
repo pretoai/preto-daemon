@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import getpass
 import logging
+import os
 import sys
 from pathlib import Path
 
@@ -43,6 +44,11 @@ def main() -> None:
         datefmt="%H:%M:%S",
     )
 
+    # Allow caller to override the API base URL without touching config on disk.
+    # Setting the env var here means Config.api_url picks it up in every command.
+    if getattr(args, "api_url", None):
+        os.environ["PRETO_API_URL"] = args.api_url
+
     args.func(args)
 
 
@@ -58,6 +64,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--version", action="version", version=f"preto {__version__}")
     p.add_argument("-v", "--verbose", action="store_true", help="Verbose output")
+    p.add_argument("--api-url", metavar="URL", help="Override API base URL (e.g. http://localhost:8000/api/v1)")
 
     sub = p.add_subparsers(dest="command")
 
