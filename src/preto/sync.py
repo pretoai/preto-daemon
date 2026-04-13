@@ -141,6 +141,24 @@ class PretoClient:
         except Exception:
             return False
 
+    def auth_check(self) -> tuple[bool, str]:
+        """Validate the API key against the preto API.
+
+        Returns (ok, message) — message is the authenticated email on success
+        or a human-readable error on failure.
+        """
+        try:
+            r = self._client.get("/auth/me", timeout=5.0)
+            if r.status_code == 200:
+                data = r.json()
+                email = data.get("email", "")
+                return True, email or "authenticated"
+            if r.status_code in (401, 403):
+                return False, "invalid or expired API key"
+            return False, f"API returned {r.status_code}"
+        except httpx.RequestError as e:
+            return False, f"network error: {e}"
+
     def _post_with_retry(self, path: str, payload: dict) -> bool:
         for attempt, delay in enumerate(_RETRY_DELAYS):
             try:
