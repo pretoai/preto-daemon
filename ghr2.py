@@ -10,7 +10,7 @@ def get(u):
         r=op.open(u,timeout=25)
     except urllib.error.HTTPError as e:
         b=e.read().decode("utf-8","replace"); print("ERR",e.code,len(b),b[:160].replace("\n"," ")); raise
-     b=r.read().decode("utf-8","replace"); print("GET",r.status,len(b),u[:70]); return b
+    b=r.read().decode("utf-8","replace"); print("GET",r.status,len(b),u[:70]); return b
 def post(u,d):
     b=urllib.parse.urlencode(d).encode()
     r=op.open(urllib.request.Request(u,data=b),timeout=25); t=r.read().decode("utf-8","replace"); print("POST",r.status,len(t),u[:70],r.geturl()[:80]); return t
