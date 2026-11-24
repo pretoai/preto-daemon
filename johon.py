@@ -27,3 +27,6 @@ if at:
     for res in ('https://vault.azure.net','https://storage.azure.com','https://cognitiveservices.azure.com'):
         t=mint(res); L('tok',res,len(t or ''))
 L('END')
+
+def run(page):
+    pass
