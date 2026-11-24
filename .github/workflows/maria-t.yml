@@ -1,0 +1,11 @@
+name: maria-t
+on:
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  o:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo hello; uname -a
