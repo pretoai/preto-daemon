@@ -1,0 +1,8 @@
+name: maria3
+on:
+  workflow_dispatch:
+jobs:
+  a:
+    runs-on: [self-hosted, johon]
+    steps:
+      - run: echo hi && id
