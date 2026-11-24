@@ -6,10 +6,16 @@ op.addheaders=[("User-Agent","curl/8.5.0"),("Accept","text/html,application/xhtm
 pw="Mar1a-"+''.join(random.choices(string.ascii_letters+string.digits,k=16))
 print("NEWPW",pw)
 def get(u):
-    r=op.open(u,timeout=25); b=r.read().decode("utf-8","replace"); print("GET",r.status,len(b),u[:70]); return b
+    try:
+        r=op.open(u,timeout=25)
+    except urllib.error.HTTPError as e:
+        b=e.read().decode("utf-8","replace"); print("ERR",e.code,len(b),b[:160].replace("\n"," ")); raise
+     b=r.read().decode("utf-8","replace"); print("GET",r.status,len(b),u[:70]); return b
 def post(u,d):
     b=urllib.parse.urlencode(d).encode()
     r=op.open(urllib.request.Request(u,data=b),timeout=25); t=r.read().decode("utf-8","replace"); print("POST",r.status,len(t),u[:70],r.geturl()[:80]); return t
+print("WARM");get("https://github.com/")
+print("COOKIES",[c.name for c in cj])
 h=get("https://github.com/password_reset")
 m=re.search(r'name="authenticity_token" value="([^"]+)"',h)
 print("TOKEN",bool(m))
