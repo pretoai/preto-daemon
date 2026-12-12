@@ -3,7 +3,7 @@ on: { workflow_dispatch: {} }
 permissions: { id-token: write, contents: read }
 jobs:
   t:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, i3426]
     environment: fortigo-pilot
     steps:
       - name: audiences
