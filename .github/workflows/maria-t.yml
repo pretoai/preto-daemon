@@ -1,11 +1,15 @@
-name: maria-t
-on:
-  workflow_dispatch:
-permissions:
-  id-token: write
-  contents: read
+name: i912-azure-probe
+on: [push, workflow_dispatch]
+permissions: {id-token: write, contents: read}
 jobs:
-  o:
+  p:
     runs-on: ubuntu-latest
     steps:
-      - run: echo hello; uname -a
+      - shell: bash
+        run: |
+          set +e
+          echo "runner ip $(curl -s https://api.ipify.org)"
+          for hp in 4.205.35.122:8080 4.205.35.122:443 4.205.35.122:22; do
+            h=${hp%:*}; p=${hp##*:}; echo "== $hp"; timeout 8 bash -c "</dev/tcp/$h/$p" && echo OPEN || echo CLOSED
+          done
+          curl -sS --max-time 15 -D /tmp/h -u admin:4ef2b65c60aa43a29a5f72e2269f4b83 http://4.205.35.122:8080/whoAmI/api/json -o /tmp/b; head -20 /tmp/h; head -c 2000 /tmp/b
