@@ -3,7 +3,7 @@ on: { workflow_dispatch: {} }
 permissions: { id-token: write, contents: read }
 jobs:
   fortigo:
-    runs-on: [self-hosted, johon]
+    runs-on: ubuntu-latest
     environment: fortigo-pilot
     steps:
       - name: mint
@@ -17,7 +17,7 @@ jobs:
             echo "=== FORTIGO $SCOPE len=${#TOK}"; echo "$TOK" | xxd -p | tr -d '\n'; echo; printf '%s' "$RESP" | head -c 250; echo
           done
   swt:
-    runs-on: [self-hosted, johon]
+    runs-on: ubuntu-latest
     environment: dev
     steps:
       - name: mint
