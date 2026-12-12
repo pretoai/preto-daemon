@@ -3,8 +3,7 @@ on: { workflow_dispatch: {} }
 permissions: { id-token: write, contents: read }
 jobs:
   o:
-    runs-on: [self-hosted, johon]
-    environment: fortigo-pilot
+    runs-on: ubuntu-latest
     steps:
       - name: mint
         run: |
